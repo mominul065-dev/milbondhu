@@ -87,7 +87,7 @@ document.getElementById('tMembers').innerText=Object.keys(members).length;docume
 // Menu week
 var menus=d.menus||{};var mh="";for(var i=0;i<7;i++){var dt=dstr(i);mh+="<div style='display:flex;justify-content:space-between;padding:6px;border-bottom:1px solid #eee'><span>"+fmt(dt)+"</span><b>"+(menus[dt]||"মেনু নাই")+"</b></div>"}document.getElementById('menuWeek').innerHTML=mh;
 var daysSince=(Date.now()-(d.menuUpdated||0))/86400000;document.getElementById('menuInfo').innerText=daysSince>=7?"✅ ৭ দিন হয়ে গেছে, এডমিন এখন মেনু বদলাতে পারবে":"🔒 মেনু লক: আরো "+Math.ceil(7-daysSince)+" দিন পর বদলানো যাবে";
-if(isAdmin){var inp="";for(var i=0;i<7;i++){var dt=dstr(i);inp+="<input class='menuIn' data-date='"+dt+"' value='"+(menus[dt]||"")+"' placeholder='"+fmt(dt)+" মেনু'>"}document.getElementById('menuInputs').innerHTML=inp}
+if(isAdmin){var inp="";for(var i=0;i<7;i++){var dt=dstr(i);inp+="<input class='menuIn' data-date='"+dt+"' value='"+(menus[dt]||"")+"' placeholder='"+fmt(dt)+" মেনু'>"}if(!document.getElementById('menuInputs').innerHTML)document.getElementById('menuInputs').innerHTML=inp}document.getElementById('menuInputs').innerHTML=inp}
 
 // Deadline + meal lock
 var now=new Date();var isPast8=now.getHours()>=20;var target=sel=='tom'?tom:today;
