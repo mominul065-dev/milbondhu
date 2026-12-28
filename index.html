@@ -1,145 +1,48 @@
 <!DOCTYPE html>
-<html lang="bn">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MilBondhu - Shared</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<style>body{font-family:Hind Siliguri,system-ui} .card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}</style>
-</head>
-<body class="bg-[#FFF7ED] min-h-screen pb-20">
-<div class="max-w-md mx-auto p-4">
-<h1 class="text-2xl font-bold text-center">🍲 মিলবন্ধু <span class="text-orange-500">Shared</span></h1>
-<p class="text-center text-sm text-gray-500">সবার ফোনে একই হিসাব • ম্যানেজার: মৌ</p>
-<div id="joinBox" class="card mt-4">
-  <h2 class="font-bold">মেসে ঢুকো</h2>
-  <input id="myName" placeholder="তোমার নাম" class="w-full border rounded-xl p-3 mt-2">
-  <input id="messCode" placeholder="মেস কোড" class="w-full border rounded-xl p-3 mt-2 uppercase">
-  <div class="flex gap-2 mt-2">
-    <button onclick="joinMess()" class="flex-1 bg-orange-500 text-white rounded-xl p-3 font-bold">কোড দিয়ে জয়েন</button>
-    <button onclick="createMess()" class="flex-1 bg-green-600 text-white rounded-xl p-3 font-bold">নতুন মেস বানাও</button>
-  </div>
-  <p id="status" class="text-xs text-center mt-2 text-gray-500"></p>
-</div>
-<div id="mainBox" class="hidden">
-  <div class="card mt-4 flex justify-between items-center">
-    <div><b id="messName"></b><br><span class="text-xs">কোড: <b id="showCode"></b> • আমি: <b id="showMe"></b> • <span id="myRole"></span></span></div>
-    <button onclick="logout()" class="text-xs bg-gray-100 px-3 py-2 rounded-full">বের হও</button>
-  </div>
-  <div class="grid grid-cols-2 gap-3 mt-3">
-    <div class="card text-center"><div class="text-2xl font-bold" id="tMeal">0</div><div class="text-xs">মোট মিল</div></div>
-    <div class="card text-center"><div class="text-2xl font-bold" id="tCost">0৳</div><div class="text-xs">মোট খরচ</div></div>
-    <div class="card text-center"><div class="text-2xl font-bold" id="tMembers">0</div><div class="text-xs">মোট সদস্য</div></div>
-    <div class="card text-center"><div class="text-2xl font-bold" id="tBazar">0৳</div><div class="text-xs">মোট বাজার</div></div>
-    <div class="card text-center col-span-2 bg-green-50"><div class="text-2xl font-bold text-green-700" id="tDeposit">0৳</div><div class="text-xs">মোট টাকা জমা</div></div>
-  </div>
-  <div class="card mt-3">
-    <h3 class="font-bold">আজ মিল খাবা?</h3>
-    <div class="flex gap-2 mt-2">
-      <button onclick="setMeal(1)" class="flex-1 bg-green-500 text-white rounded-xl p-3 font-bold">✅ হ্যাঁ, খাবো</button>
-      <button onclick="setMeal(0)" class="flex-1 bg-red-500 text-white rounded-xl p-3 font-bold">❌ না, খাবো না</button>
-    </div>
-    <p class="text-center text-sm mt-2">তোমার আজকের মিল: <b id="myMeal">-</b></p>
-  </div>
-  <div class="card mt-3"><h3 class="font-bold">সদস্যরা</h3><div id="memberList" class="mt-2 space-y-2"></div></div>
-  <div id="managerBox" class="hidden">
-    <div class="card mt-3 bg-orange-50 border border-orange-200">
-      <h3 class="font-bold text-orange-700">👩‍🍳 ম্যানেজার প্যানেল (শুধু মৌ)</h3>
-      <input id="bazarAmt" type="number" placeholder="বাজার খরচ" class="w-full border rounded-xl p-3 mt-2">
-      <input id="bazarNote" placeholder="কি কিনলা?" class="w-full border rounded-xl p-3 mt-2">
-      <button onclick="addBazar()" class="w-full bg-orange-500 text-white rounded-xl p-3 mt-2 font-bold">বাজার যোগ করো</button>
-      <input id="depName" placeholder="কার টাকা?" class="w-full border rounded-xl p-3 mt-3">
-      <input id="depAmt" type="number" placeholder="জমা টাকা" class="w-full border rounded-xl p-3 mt-2">
-      <button onclick="addDeposit()" class="w-full bg-blue-600 text-white rounded-xl p-3 mt-2 font-bold">টাকা জমা যোগ করো</button>
-      <input id="newPin" placeholder="নতুন পিন" class="w-full border rounded-xl p-3 mt-3">
-      <button onclick="changePin()" class="w-full bg-gray-800 text-white rounded-xl p-3 mt-2 font-bold">পিন পরিবর্তন করো</button>
-    </div>
-  </div>
-  <div id="managerLogin" class="card mt-3">
-    <h3 class="font-bold">ম্যানেজার লগইন</h3>
-    <p class="text-xs">শুধু মৌ, পিন: 1234</p>
-    <input id="pinInput" type="password" placeholder="ম্যানেজার পিন" class="w-full border rounded-xl p-3 mt-2">
-    <button onclick="managerLogin()" class="w-full bg-black text-white rounded-xl p-3 mt-2 font-bold">ম্যানেজার হিসেবে ঢুকো</button>
-  </div>
-</div>
-</div>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MilBondhu</title>
+<style>body{font-family:system-ui;background:#FFF7ED;margin:0;padding:12px}.box{max-width:400px;margin:auto;background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px #0001;margin-bottom:12px}input{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:12px;box-sizing:border-box}button{width:100%;padding:12px;border:0;border-radius:12px;font-weight:700;cursor:pointer;margin:4px 0}.g{background:#16a34a;color:#fff}.o{background:#f97316;color:#fff}.b{background:#2563eb;color:#fff}.k{background:#111;color:#fff}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.c{text-align:center;background:#fff;border-radius:14px;padding:12px}</style>
+</head><body>
+<div style="max-width:400px;margin:auto">
+<h1 style="text-align:center">🍲 মিলবন্ধু Shared</h1><p style="text-align:center;font-size:13px">ম্যানেজার: মৌ • পিন: 1234</p>
+<div id="joinBox" class="box"><b>মেসে ঢুকো</b><input id="myName" placeholder="তোমার নাম"><input id="messCode" placeholder="মেস কোড"><button class="o" onclick="joinMess()">কোড দিয়ে জয়েন</button><button class="g" onclick="createMess()">নতুন মেস বানাও</button><p id="status" style="text-align:center;font-size:12px"></p></div>
+<div id="mainBox" style="display:none">
+<div class="box"><b id="messName"></b><br><span style="font-size:12px">কোড: <b id="showCode"></b> • আমি: <b id="showMe"></b> <span id="myRole"></span></span><br><button onclick="logout()" style="background:#eee">বের হও</button></div>
+<div class="grid"><div class="c"><b id="tMeal" style="font-size:22px">0</b><br><small>মোট মিল</small></div><div class="c"><b id="tCost" style="font-size:22px">0৳</b><br><small>মোট খরচ</small></div><div class="c"><b id="tMembers" style="font-size:22px">0</b><br><small>মোট সদস্য</small></div><div class="c"><b id="tBazar" style="font-size:22px">0৳</b><br><small>মোট বাজার</small></div></div>
+<div class="box" style="text-align:center;background:#dcfce7"><b id="tDeposit" style="font-size:22px">0৳</b><br><small>মোট টাকা জমা</small></div>
+<div class="box"><b>আজ মিল খাবা?</b><br><small>এই বাটন সবাই চাপতে পারবে</small><button class="g" onclick="setMeal(1)">✅ হ্যাঁ, খাবো</button><button style="background:#ef4444;color:#fff" onclick="setMeal(0)">❌ না, খাবো না</button><p style="text-align:center">তোমার মিল: <b id="myMeal">-</b></p></div>
+<div class="box"><b>সদস্যরা</b><div id="memberList"></div></div>
+<div id="managerBox" style="display:none" class="box"><b>👩‍🍳 ম্যানেজার প্যানেল (শুধু মৌ)</b><input id="bazarAmt" type="number" placeholder="বাজার খরচ"><input id="bazarNote" placeholder="কি কিনলা?"><button class="o" onclick="addBazar()">বাজার যোগ করো</button><input id="depName" placeholder="কার টাকা?"><input id="depAmt" type="number" placeholder="জমা টাকা"><button class="b" onclick="addDeposit()">টাকা জমা যোগ করো</button><input id="newPin" placeholder="নতুন পিন"><button class="k" onclick="changePin()">পিন পরিবর্তন করো</button></div>
+<div id="managerLogin" class="box"><b>ম্যানেজার লগইন</b><input id="pinInput" type="password" placeholder="পিন 1234"><button class="k" onclick="managerLogin()">ম্যানেজার হিসেবে ঢুকো</button></div>
+</div></div>
 <script>
-const DB="https://milbondhu-default-rtdb.firebaseio.com";
-let code="",me="",today=new Date().toISOString().slice(0,10),pin="1234";
-function setStatus(t){document.getElementById('status').innerText=t;}
+var DB="https://milbondhu-default-rtdb.firebaseio.com";
+var code="",me="",today=new Date().toISOString().slice(0,10),pin="1234";
+function st(t){document.getElementById('status').innerText=t;}
 async function createMess(){
   me=document.getElementById('myName').value.trim();
   if(!me){alert("নাম লিখো");return;}
-  setStatus("বানানো হচ্ছে... অপেক্ষা করো");
-  code="MB"+Math.floor(1000+Math.random()*9000);
-  try{
-    let r=await fetch(DB+"/messes/"+code+".json",{method:"PUT",body:JSON.stringify({name:me+" এর মেস",pin:"1234",members:{[me]:{name:me}},meals:{},bazar:{},deposits:{}})});
-    if(!r.ok) throw new Error("DB Error "+r.status);
-    localStorage.setItem('mb_code',code); localStorage.setItem('mb_name',me);
-    alert("মেস বানানো হইছে! কোড: "+code); load(); startPoll();
-  }catch(e){ alert("হচ্ছে না: "+e.message+" - নেট চেক করো"); setStatus(""); }
+  st("বানানো হচ্ছে..."); code="MB"+Math.floor(1000+Math.random()*9000);
+  try{ let r=await fetch(DB+"/messes/"+code+".json",{method:"PUT",body:JSON.stringify({name:me+" এর মেস",pin:"1234",members:{[me]:{name:me}},meals:{},bazar:{},deposits:{}})}); 
+  if(!r.ok) throw new Error(r.status);
+  localStorage.setItem('mb_code',code); localStorage.setItem('mb_name',me); alert("মেস বানানো হইছে! কোড: "+code); load(); setInterval(refresh,3000);
+  }catch(e){ alert("Error: "+e.message); st(""); }
 }
 async function joinMess(){
   me=document.getElementById('myName').value.trim(); code=document.getElementById('messCode').value.trim().toUpperCase();
   if(!me||!code){alert("নাম + কোড লিখো");return;}
-  setStatus("ঢুকা হচ্ছে...");
-  try{
-    let r=await fetch(DB+"/messes/"+code+".json"); let d=await r.json();
-    if(!d){alert("এই কোডের মেস নাই!"); setStatus(""); return;}
-    await fetch(DB+"/messes/"+code+"/members/"+me+".json",{method:"PUT",body:JSON.stringify({name:me})});
-    localStorage.setItem('mb_code',code); localStorage.setItem('mb_name',me); load(); startPoll();
-  }catch(e){alert("Error: "+e.message);}
+  st("ঢুকা হচ্ছে...");
+  let r=await fetch(DB+"/messes/"+code+".json"); let d=await r.json();
+  if(!d){alert("এই কোডের মেস নাই!"); st(""); return;}
+  await fetch(DB+"/messes/"+code+"/members/"+me+".json",{method:"PUT",body:JSON.stringify({name:me})});
+  localStorage.setItem('mb_code',code); localStorage.setItem('mb_name',me); load(); setInterval(refresh,3000);
 }
-function load(){
-  code=localStorage.getItem('mb_code'); me=localStorage.getItem('mb_name');
-  if(!code||!me) return;
-  document.getElementById('joinBox').classList.add('hidden');
-  document.getElementById('mainBox').classList.remove('hidden');
-  document.getElementById('showCode').innerText=code;
-  document.getElementById('showMe').innerText=me;
-  refresh();
-}
-async function refresh(){
-  try{
-    let r=await fetch(DB+"/messes/"+code+".json"); let d=await r.json(); if(!d) return;
-    document.getElementById('messName').innerText=d.name||"মেস";
-    const members=d.members||{}; const meals=(d.meals&&d.meals[today])||{}; const bazar=d.bazar||{}; const dep=d.deposits||{};
-    let tm=0,tb=0,td=0;
-    Object.values(meals).forEach(v=>tm+=Number(v||0));
-    Object.values(bazar).forEach(v=>tb+=Number(v.amt||0));
-    Object.values(dep).forEach(v=>td+=Number(v.amt||0));
-    document.getElementById('tMeal').innerText=tm;
-    document.getElementById('tCost').innerText=tb+"৳";
-    document.getElementById('tMembers').innerText=Object.keys(members).length;
-    document.getElementById('tBazar').innerText=tb+"৳";
-    document.getElementById('tDeposit').innerText=td+"৳";
-    document.getElementById('myMeal').innerText=meals[me]==1?"হ্যাঁ ✅":meals[me]==0?"না ❌":"এখনো দাও নাই";
-    let html=""; Object.keys(members).forEach(n=>{const m=meals[n]; html+=<div class="flex justify-between bg-gray-50 p-2 rounded-lg"><span>${n}</span><span>${m==1?"✅ খাবে":m==0?"❌ খাবে না":"⏳ দেয় নাই"}</span></div>;});
-    document.getElementById('memberList').innerHTML=html;
-    pin=d.pin||"1234";
-  }catch(e){}
-}
-function startPoll(){ setInterval(refresh,3000); }
+function load(){ code=localStorage.getItem('mb_code'); me=localStorage.getItem('mb_name'); if(!code||!me) return; document.getElementById('joinBox').style.display='none'; document.getElementById('mainBox').style.display='block'; document.getElementById('showCode').innerText=code; document.getElementById('showMe').innerText=me; refresh(); }
+async function refresh(){ try{ let r=await fetch(DB+"/messes/"+code+".json"); let d=await r.json(); if(!d) return; document.getElementById('messName').innerText=d.name||"মেস"; var members=d.members||{}; var meals=(d.meals&&d.meals[today])||{}; var bazar=d.bazar||{}; var dep=d.deposits||{}; var tm=0,tb=0,td=0; Object.values(meals).forEach(v=>tm+=Number(v||0)); Object.values(bazar).forEach(v=>tb+=Number(v.amt||0)); Object.values(dep).forEach(v=>td+=Number(v.amt||0)); document.getElementById('tMeal').innerText=tm; document.getElementById('tCost').innerText=tb+"৳"; document.getElementById('tMembers').innerText=Object.keys(members).length; document.getElementById('tBazar').innerText=tb+"৳"; document.getElementById('tDeposit').innerText=td+"৳"; document.getElementById('myMeal').innerText=meals[me]==1?"হ্যাঁ ✅":meals[me]==0?"না ❌":"এখনো দাও নাই"; var h=""; Object.keys(members).forEach(n=>{var m=meals[n]; h+="<div style='display:flex;justify-content:space-between;background:#f3f4f6;padding:8px;border-radius:8px;margin:4px 0'><span>"+n+"</span><span>"+(m==1?"✅ খাবে":m==0?"❌ খাবে না":"⏳ দেয় নাই")+"</span></div>";}); document.getElementById('memberList').innerHTML=h; pin=d.pin||"1234"; }catch(e){} }
 async function setMeal(v){ await fetch(DB+"/messes/"+code+"/meals/"+today+"/"+me+".json",{method:"PUT",body:JSON.stringify(v)}); refresh(); }
-function managerLogin(){
-  const p=document.getElementById('pinInput').value;
-  if(p===pin){ document.getElementById('managerBox').classList.remove('hidden'); document.getElementById('managerLogin').classList.add('hidden'); document.getElementById('myRole').innerText="ম্যানেজার"; alert("স্বাগতম মৌ!"); } else alert("ভুল পিন!");
-}
-async function addBazar(){
-  const amt=Number(document.getElementById('bazarAmt').value); const note=document.getElementById('bazarNote').value;
-  if(!amt) return alert("টাকা লিখো");
-  await fetch(DB+"/messes/"+code+"/bazar/"+Date.now()+".json",{method:"PUT",body:JSON.stringify({amt,note,by:me,date:today})}); alert("বাজার যোগ হইছে"); refresh();
-}
-async function addDeposit(){
-  const n=document.getElementById('depName').value; const amt=Number(document.getElementById('depAmt').value);
-  if(!n||!amt) return alert("নাম + টাকা লিখো");
-  await fetch(DB+"/messes/"+code+"/deposits/"+Date.now()+".json",{method:"PUT",body:JSON.stringify({amt,name:n,date:today})}); alert("জমা যোগ হইছে"); refresh();
-}
-async function changePin(){
-  const np=document.getElementById('newPin').value; if(!np) return alert("নতুন পিন লিখো");
-  await fetch(DB+"/messes/"+code+"/pin.json",{method:"PUT",body:JSON.stringify(np)}); alert("পিন বদলে গেছে: "+np);
-}
+function managerLogin(){ var p=document.getElementById('pinInput').value; if(p===pin){document.getElementById('managerBox').style.display='block'; document.getElementById('managerLogin').style.display='none'; document.getElementById('myRole').innerText="ম্যানেজার"; alert("স্বাগতম মৌ!");} else alert("ভুল পিন!"); }
+async function addBazar(){ var amt=Number(document.getElementById('bazarAmt').value); var note=document.getElementById('bazarNote').value; if(!amt) return alert("টাকা লিখো"); await fetch(DB+"/messes/"+code+"/bazar/"+Date.now()+".json",{method:"PUT",body:JSON.stringify({amt:amt,note:note,by:me,date:today})}); alert("বাজার যোগ হইছে"); refresh(); }
+async function addDeposit(){ var n=document.getElementById('depName').value; var amt=Number(document.getElementById('depAmt').value); if(!n||!amt) return alert("নাম + টাকা লিখো"); await fetch(DB+"/messes/"+code+"/deposits/"+Date.now()+".json",{method:"PUT",body:JSON.stringify({amt:amt,name:n,date:today})}); alert("জমা যোগ হইছে"); refresh(); }
+async function changePin(){ var np=document.getElementById('newPin').value; if(!np) return alert("নতুন পিন লিখো"); await fetch(DB+"/messes/"+code+"/pin.json",{method:"PUT",body:JSON.stringify(np)}); alert("পিন বদলে গেছে: "+np); }
 function logout(){ localStorage.clear(); location.reload(); }
-load(); if(code) startPoll();
-</script>
-</body>
-</html>
+load(); if(localStorage.getItem('mb_code')) setInterval(refresh,3000);
+</script></body></html>
