@@ -4,8 +4,6 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MilBondhu - Shared</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>body{font-family:Hind Siliguri,system-ui} .card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}</style>
 </head>
 <body class="bg-[#FFF7ED] min-h-screen pb-20">
@@ -14,12 +12,13 @@
 <p class="text-center text-sm text-gray-500">সবার ফোনে একই হিসাব • ম্যানেজার: মৌ</p>
 <div id="joinBox" class="card mt-4">
   <h2 class="font-bold">মেসে ঢুকো</h2>
-  <input id="myName" placeholder="তোমার নাম (যেমন: Mominul)" class="w-full border rounded-xl p-3 mt-2">
-  <input id="messCode" placeholder="মেস কোড (যেমন: MB1234)" class="w-full border rounded-xl p-3 mt-2 uppercase">
+  <input id="myName" placeholder="তোমার নাম" class="w-full border rounded-xl p-3 mt-2">
+  <input id="messCode" placeholder="মেস কোড" class="w-full border rounded-xl p-3 mt-2 uppercase">
   <div class="flex gap-2 mt-2">
     <button onclick="joinMess()" class="flex-1 bg-orange-500 text-white rounded-xl p-3 font-bold">কোড দিয়ে জয়েন</button>
     <button onclick="createMess()" class="flex-1 bg-green-600 text-white rounded-xl p-3 font-bold">নতুন মেস বানাও</button>
   </div>
+  <p id="status" class="text-xs text-center mt-2 text-gray-500"></p>
 </div>
 <div id="mainBox" class="hidden">
   <div class="card mt-4 flex justify-between items-center">
@@ -35,7 +34,6 @@
   </div>
   <div class="card mt-3">
     <h3 class="font-bold">আজ মিল খাবা?</h3>
-    <p class="text-xs text-gray-500">এই বাটনটা সবাই চাপতে পারবে।</p>
     <div class="flex gap-2 mt-2">
       <button onclick="setMeal(1)" class="flex-1 bg-green-500 text-white rounded-xl p-3 font-bold">✅ হ্যাঁ, খাবো</button>
       <button onclick="setMeal(0)" class="flex-1 bg-red-500 text-white rounded-xl p-3 font-bold">❌ না, খাবো না</button>
@@ -46,10 +44,10 @@
   <div id="managerBox" class="hidden">
     <div class="card mt-3 bg-orange-50 border border-orange-200">
       <h3 class="font-bold text-orange-700">👩‍🍳 ম্যানেজার প্যানেল (শুধু মৌ)</h3>
-      <input id="bazarAmt" type="number" placeholder="বাজার খরচ (টাকা)" class="w-full border rounded-xl p-3 mt-2">
+      <input id="bazarAmt" type="number" placeholder="বাজার খরচ" class="w-full border rounded-xl p-3 mt-2">
       <input id="bazarNote" placeholder="কি কিনলা?" class="w-full border rounded-xl p-3 mt-2">
       <button onclick="addBazar()" class="w-full bg-orange-500 text-white rounded-xl p-3 mt-2 font-bold">বাজার যোগ করো</button>
-      <input id="depName" placeholder="কার টাকা? (নাম)" class="w-full border rounded-xl p-3 mt-3">
+      <input id="depName" placeholder="কার টাকা?" class="w-full border rounded-xl p-3 mt-3">
       <input id="depAmt" type="number" placeholder="জমা টাকা" class="w-full border rounded-xl p-3 mt-2">
       <button onclick="addDeposit()" class="w-full bg-blue-600 text-white rounded-xl p-3 mt-2 font-bold">টাকা জমা যোগ করো</button>
       <input id="newPin" placeholder="নতুন পিন" class="w-full border rounded-xl p-3 mt-3">
@@ -58,34 +56,38 @@
   </div>
   <div id="managerLogin" class="card mt-3">
     <h3 class="font-bold">ম্যানেজার লগইন</h3>
-    <p class="text-xs">শুধু মৌ ম্যানেজার অপশন খুলতে পারবে। পিন: 1234</p>
+    <p class="text-xs">শুধু মৌ, পিন: 1234</p>
     <input id="pinInput" type="password" placeholder="ম্যানেজার পিন" class="w-full border rounded-xl p-3 mt-2">
     <button onclick="managerLogin()" class="w-full bg-black text-white rounded-xl p-3 mt-2 font-bold">ম্যানেজার হিসেবে ঢুকো</button>
   </div>
 </div>
 </div>
 <script>
-const firebaseConfig={apiKey:"AIzaSyAJD3-cgHbXBtaf7HwuYbmBXiBA9R4HSjY",authDomain:"milbondhu.firebaseapp.com",databaseURL:"https://milbondhu-default-rtdb.firebaseio.com",projectId:"milbondhu",storageBucket:"milbondhu.firebasestorage.app",messagingSenderId:"746740368426",appId:"1:746740368426:web:5889f46eed1d5dfbf26f53"};
-firebase.initializeApp(firebaseConfig);
-const db=firebase.database();
+const DB="https://milbondhu-default-rtdb.firebaseio.com";
 let code="",me="",today=new Date().toISOString().slice(0,10),pin="1234";
-function createMess(){
+function setStatus(t){document.getElementById('status').innerText=t;}
+async function createMess(){
   me=document.getElementById('myName').value.trim();
-  if(!me) return alert("নাম লিখো");
+  if(!me){alert("নাম লিখো");return;}
+  setStatus("বানানো হচ্ছে... অপেক্ষা করো");
   code="MB"+Math.floor(1000+Math.random()*9000);
-  db.ref('messes/'+code).set({name:me+" এর মেস",pin:"1234",members:{[me]:{name:me}},meals:{},bazar:{},deposits:{}}).then(()=>{
+  try{
+    let r=await fetch(DB+"/messes/"+code+".json",{method:"PUT",body:JSON.stringify({name:me+" এর মেস",pin:"1234",members:{[me]:{name:me}},meals:{},bazar:{},deposits:{}})});
+    if(!r.ok) throw new Error("DB Error "+r.status);
     localStorage.setItem('mb_code',code); localStorage.setItem('mb_name',me);
-    alert("মেস বানানো হইছে! কোড: "+code); load();
-  }).catch(e=>alert("Error: "+e.message));
+    alert("মেস বানানো হইছে! কোড: "+code); load(); startPoll();
+  }catch(e){ alert("হচ্ছে না: "+e.message+" - নেট চেক করো"); setStatus(""); }
 }
-function joinMess(){
+async function joinMess(){
   me=document.getElementById('myName').value.trim(); code=document.getElementById('messCode').value.trim().toUpperCase();
-  if(!me||!code) return alert("নাম + কোড লিখো");
-  db.ref('messes/'+code).get().then(s=>{
-    if(!s.exists()) return alert("এই কোডের মেস নাই!");
-    db.ref('messes/'+code+'/members/'+me).update({name:me});
-    localStorage.setItem('mb_code',code); localStorage.setItem('mb_name',me); load();
-  });
+  if(!me||!code){alert("নাম + কোড লিখো");return;}
+  setStatus("ঢুকা হচ্ছে...");
+  try{
+    let r=await fetch(DB+"/messes/"+code+".json"); let d=await r.json();
+    if(!d){alert("এই কোডের মেস নাই!"); setStatus(""); return;}
+    await fetch(DB+"/messes/"+code+"/members/"+me+".json",{method:"PUT",body:JSON.stringify({name:me})});
+    localStorage.setItem('mb_code',code); localStorage.setItem('mb_name',me); load(); startPoll();
+  }catch(e){alert("Error: "+e.message);}
 }
 function load(){
   code=localStorage.getItem('mb_code'); me=localStorage.getItem('mb_name');
@@ -94,11 +96,13 @@ function load(){
   document.getElementById('mainBox').classList.remove('hidden');
   document.getElementById('showCode').innerText=code;
   document.getElementById('showMe').innerText=me;
-  db.ref('messes/'+code).on('value',s=>{
-    const d=s.val(); if(!d) return;
+  refresh();
+}
+async function refresh(){
+  try{
+    let r=await fetch(DB+"/messes/"+code+".json"); let d=await r.json(); if(!d) return;
     document.getElementById('messName').innerText=d.name||"মেস";
-    const members=d.members||{}; const meals=(d.meals&&d.meals[today])||{};
-    const bazar=d.bazar||{}; const dep=d.deposits||{};
+    const members=d.members||{}; const meals=(d.meals&&d.meals[today])||{}; const bazar=d.bazar||{}; const dep=d.deposits||{};
     let tm=0,tb=0,td=0;
     Object.values(meals).forEach(v=>tm+=Number(v||0));
     Object.values(bazar).forEach(v=>tb+=Number(v.amt||0));
@@ -109,34 +113,33 @@ function load(){
     document.getElementById('tBazar').innerText=tb+"৳";
     document.getElementById('tDeposit').innerText=td+"৳";
     document.getElementById('myMeal').innerText=meals[me]==1?"হ্যাঁ ✅":meals[me]==0?"না ❌":"এখনো দাও নাই";
-    let html="";
-    Object.keys(members).forEach(n=>{const m=meals[n]; html+=<div class="flex justify-between bg-gray-50 p-2 rounded-lg"><span>${n}</span><span>${m==1?"✅ খাবে":m==0?"❌ খাবে না":"⏳ দেয় নাই"}</span></div>;});
+    let html=""; Object.keys(members).forEach(n=>{const m=meals[n]; html+=<div class="flex justify-between bg-gray-50 p-2 rounded-lg"><span>${n}</span><span>${m==1?"✅ খাবে":m==0?"❌ খাবে না":"⏳ দেয় নাই"}</span></div>;});
     document.getElementById('memberList').innerHTML=html;
     pin=d.pin||"1234";
-  });
+  }catch(e){}
 }
-function setMeal(v){ db.ref('messes/'+code+'/meals/'+today).update({[me]:v}); }
+function startPoll(){ setInterval(refresh,3000); }
+async function setMeal(v){ await fetch(DB+"/messes/"+code+"/meals/"+today+"/"+me+".json",{method:"PUT",body:JSON.stringify(v)}); refresh(); }
 function managerLogin(){
   const p=document.getElementById('pinInput').value;
-  if(p===pin){ document.getElementById('managerBox').classList.remove('hidden'); document.getElementById('managerLogin').classList.add('hidden'); document.getElementById('myRole').innerText="ম্যানেজার"; alert("স্বাগতম মৌ!"); }
-  else alert("ভুল পিন!");
+  if(p===pin){ document.getElementById('managerBox').classList.remove('hidden'); document.getElementById('managerLogin').classList.add('hidden'); document.getElementById('myRole').innerText="ম্যানেজার"; alert("স্বাগতম মৌ!"); } else alert("ভুল পিন!");
 }
-function addBazar(){
+async function addBazar(){
   const amt=Number(document.getElementById('bazarAmt').value); const note=document.getElementById('bazarNote').value;
   if(!amt) return alert("টাকা লিখো");
-  db.ref('messes/'+code+'/bazar/'+Date.now()).set({amt,note,by:me,date:today}); alert("বাজার যোগ হইছে"); document.getElementById('bazarAmt').value="";
+  await fetch(DB+"/messes/"+code+"/bazar/"+Date.now()+".json",{method:"PUT",body:JSON.stringify({amt,note,by:me,date:today})}); alert("বাজার যোগ হইছে"); refresh();
 }
-function addDeposit(){
+async function addDeposit(){
   const n=document.getElementById('depName').value; const amt=Number(document.getElementById('depAmt').value);
   if(!n||!amt) return alert("নাম + টাকা লিখো");
-  db.ref('messes/'+code+'/deposits/'+Date.now()).set({amt,name:n,date:today}); alert("জমা যোগ হইছে");
+  await fetch(DB+"/messes/"+code+"/deposits/"+Date.now()+".json",{method:"PUT",body:JSON.stringify({amt,name:n,date:today})}); alert("জমা যোগ হইছে"); refresh();
 }
-function changePin(){
+async function changePin(){
   const np=document.getElementById('newPin').value; if(!np) return alert("নতুন পিন লিখো");
-  db.ref('messes/'+code).update({pin:np}); alert("পিন বদলে গেছে: "+np);
+  await fetch(DB+"/messes/"+code+"/pin.json",{method:"PUT",body:JSON.stringify(np)}); alert("পিন বদলে গেছে: "+np);
 }
 function logout(){ localStorage.clear(); location.reload(); }
-load();
+load(); if(code) startPoll();
 </script>
 </body>
 </html>
