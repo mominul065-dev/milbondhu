@@ -7,155 +7,95 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-<style>body{font-family:Hind Siliguri,sans-serif;background:#FFF7ED} .card{background:white;border-radius:16px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)}</style>
+<style>body{font-family:sans-serif;background:#FFF7ED} .card{background:white;border-radius:16px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)} input{color:#111 !important;background:white !important}</style>
 </head>
 <body class="pb-24">
 <div class="max-w-md mx-auto p-3">
-  <div class="text-center py-3"><h1 class="text-3xl font-bold text-orange-600">🍲 মিলবন্ধু</h1><p class="text-sm text-gray-500" id="messTitle">সবার জন্য মেস ম্যানেজার</p></div>
+  <div class="text-center py-3"><h1 class="text-3xl font-bold text-orange-600">🍲 মিলবন্ধু</h1><p class="text-sm text-gray-500" id="messTitle">সবার জন্য মেস ম্যানেজার</p><p id="statusText" class="text-xs text-blue-600 mt-1">লোড হচ্ছে...</p></div>
 
-  <!-- 1. MESS SELECT -->
   <div id="messScreen" class="card">
     <h2 class="font-bold text-lg mb-3">তোমার মেস বাছো</h2>
     <input id="joinCode" placeholder="মেস কোড দাও, যেমন MB3084" class="w-full border rounded-lg p-3 mb-2 uppercase">
-    <input id="joinPin" type="password" placeholder="মেস পিন (যদি থাকে)" class="w-full border rounded-lg p-3 mb-2">
+    <input id="joinPin" type="password" placeholder="মেস পিন" class="w-full border rounded-lg p-3 mb-2">
     <button onclick="joinMess()" class="w-full bg-orange-500 text-white p-3 rounded-lg font-bold">মেসে ঢুকো →</button>
     <div class="text-center my-3 text-gray-400">--- অথবা ---</div>
-    <input id="newMessName" placeholder="নতুন মেসের নাম, যেমন স্বপ্ন মেস" class="w-full border rounded-lg p-3 mb-2">
-    <input id="newMessCode" placeholder="নতুন কোড বানাও, যেমন MB9911" class="w-full border rounded-lg p-3 mb-2 uppercase">
-    <input id="newMessPin" placeholder="এডমিন পিন বানাও, যেমন 1234" class="w-full border rounded-lg p-3 mb-2">
+    <input id="newMessName" placeholder="নতুন মেসের নাম" class="w-full border rounded-lg p-3 mb-2">
+    <input id="newMessCode" placeholder="নতুন কোড, যেমন MB3084" class="w-full border rounded-lg p-3 mb-2 uppercase">
+    <input id="newMessPin" placeholder="এডমিন পিন, যেমন 1234" class="w-full border rounded-lg p-3 mb-2">
     <input id="newAdminName" placeholder="তোমার নাম (এডমিন)" class="w-full border rounded-lg p-3 mb-2">
     <button onclick="createMess()" class="w-full bg-green-600 text-white p-3 rounded-lg font-bold">+ নতুন মেস বানাও</button>
     <p id="messMsg" class="text-center text-sm text-red-500 mt-2"></p>
-    <div class="mt-3 bg-orange-50 p-3 rounded-lg text-xs text-gray-600">💡 <b>তোমার পুরনো মেস:</b> কোড <b>MB3084</b> দিয়ে আবার জয়েন করো। পাশের মেস চাইলে তারা নিজেরা নতুন মেস বানিয়ে নিবে।</div>
   </div>
 
-  <!-- 2. MAIN APP -->
   <div id="mainScreen" class="hidden">
     <div class="flex justify-between items-center mb-3">
       <div><p class="font-bold" id="showMessName"></p><p class="text-xs text-gray-500" id="showMessCode"></p></div>
       <button onclick="logoutMess()" class="bg-gray-200 px-3 py-1 rounded-full text-xs">মেস বদলাও</button>
     </div>
-
     <div class="grid grid-cols-3 gap-2 mb-3 text-center">
       <div class="card"><p class="text-xs">মোট মিল</p><p class="font-bold text-lg" id="totalMeal">0</p></div>
       <div class="card"><p class="text-xs">মোট বাজার</p><p class="font-bold text-lg" id="totalBazar">0৳</p></div>
       <div class="card"><p class="text-xs">মিল রেট</p><p class="font-bold text-lg" id="mealRate">0৳</p></div>
     </div>
-
     <div class="card mb-3">
       <h3 class="font-bold mb-2">👥 সদস্য যোগ করো</h3>
       <div class="flex gap-2"><input id="memberName" placeholder="নাম লিখো" class="flex-1 border rounded-lg p-2"><button onclick="addMember()" class="bg-orange-500 text-white px-4 rounded-lg">+</button></div>
       <div id="memberList" class="mt-3 space-y-2"></div>
     </div>
-
     <div class="card mb-3">
       <h3 class="font-bold mb-2">🍽️ আজকের মিল</h3>
-      <p class="text-xs text-gray-500 mb-2">যারা খাবে তাদের টিক দাও। রাত ৮টার পর ম্যানেজার লক করবে।</p>
       <div id="mealList" class="space-y-2"></div>
       <button onclick="saveMeal()" class="w-full bg-green-600 text-white p-2 rounded-lg mt-3 font-bold">মিল সেভ করো</button>
     </div>
-
     <div class="card mb-3">
       <h3 class="font-bold mb-2">🛒 বাজার খরচ</h3>
       <div class="flex gap-2"><input id="bazarAmount" type="number" placeholder="টাকা" class="flex-1 border rounded-lg p-2"><input id="bazarBy" placeholder="কে করলো?" class="flex-1 border rounded-lg p-2"><button onclick="addBazar()" class="bg-blue-500 text-white px-4 rounded-lg">+</button></div>
       <div id="bazarList" class="mt-2 text-sm space-y-1"></div>
     </div>
-
-    <div class="card">
-      <h3 class="font-bold mb-2">🧾 হিসাব</h3>
-      <div id="hisabList" class="space-y-2 text-sm"></div>
-    </div>
+    <div class="card"><h3 class="font-bold mb-2">🧾 হিসাব</h3><div id="hisabList" class="space-y-2 text-sm"></div></div>
   </div>
 </div>
 
 <script>
 const firebaseConfig = { apiKey:"AIzaSyCD8QAjCq1ndro9B3RJTO1m6U2IBHLYf6w", authDomain:"milbondhu.firebaseapp.com", databaseURL:"https://milbondhu-default-rtdb.firebaseio.com", projectId:"milbondhu", storageBucket:"milbondhu.firebasestorage.app", messagingSenderId:"746740368426", appId:"1:746740368426:android:0036868aa6a549c1f26f53" };
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
+let db = null;
+try{
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+  document.getElementById('statusText').innerText = "✅ Firebase কানেক্ট হয়েছে";
+}catch(e){
+  document.getElementById('statusText').innerText = "❌ Firebase কানেক্ট হয়নি: " + e.message;
+  alert("Firebase Error: " + e.message);
+}
 let currentCode = localStorage.getItem('mb_code') || "";
 let messData = {members:{}, meals:{}, bazar:{}};
+let todayMeal = {};
 
-function showMsg(t){ document.getElementById('messMsg').innerText=t; }
+function showMsg(t){ document.getElementById('messMsg').innerText = t; }
 
 async function createMess(){
-  let name=document.getElementById('newMessName').value.trim();
-  let code=document.getElementById('newMessCode').value.trim().toUpperCase();
-  let pin=document.getElementById('newMessPin').value.trim();
-  let admin=document.getElementById('newAdminName').value.trim();
-  if(!name||!code||!pin||!admin) return showMsg("সব ঘর পূরণ করো");
-  let snap=await db.ref('messes/'+code).get();
-  if(snap.exists()) return showMsg("এই কোডটা আগে নেওয়া হয়ে গেছে, অন্য কোড দাও");
-  await db.ref('messes/'+code).set({name, pin, createdAt:Date.now(), members:{}, meals:{}, bazar:{}});
-  if(admin){
-    let mRef=db.ref('messes/'+code+'/members').push();
-    await mRef.set({name:admin, active:true, isAdmin:true});
-  }
-  enterMess(code);
+  try{
+    if(!db){ alert("Firebase কানেক্ট হয়নি, নেট চেক করো"); return; }
+    let name = document.getElementById('newMessName').value.trim();
+    let code = document.getElementById('newMessCode').value.trim().toUpperCase();
+    let pin = document.getElementById('newMessPin').value.trim();
+    let admin = document.getElementById('newAdminName').value.trim();
+    if(!name || !code || !pin || !admin){ alert("সব ঘর পূরণ করো"); return; }
+    showMsg("চেষ্টা করতেছি... " + code);
+    let snap = await db.ref('messes/' + code).get();
+    if(snap.exists()){ showMsg("এই কোডটা আগে নেওয়া হয়ে গেছে"); alert("এই কোডটা আগে নেওয়া"); return; }
+    await db.ref('messes/' + code).set({name:name, pin:pin, createdAt:Date.now(), members:{}, meals:{}, bazar:{}});
+    if(admin){
+      await db.ref('messes/' + code + '/members').push({name:admin, active:true, isAdmin:true});
+    }
+    alert("মেস বানানো হয়ে গেছে ✅");
+    enterMess(code);
+  }catch(e){ alert("Error: " + e.message); showMsg("Error: " + e.message); }
 }
+
 async function joinMess(){
-  let code=document.getElementById('joinCode').value.trim().toUpperCase();
-  let pin=document.getElementById('joinPin').value.trim();
-  if(!code) return showMsg("কোড দাও");
-  let snap=await db.ref('messes/'+code).get();
-  if(!snap.exists()) return showMsg("এই কোডে কোনো মেস পাওয়া যায়নি");
-  let data=snap.val();
-  if(data.pin && data.pin!==pin) return showMsg("পিন ভুল হয়েছে");
-  enterMess(code);
-}
-function enterMess(code){
-  currentCode=code; localStorage.setItem('mb_code',code);
-  document.getElementById('messScreen').classList.add('hidden');
-  document.getElementById('mainScreen').classList.remove('hidden');
-  document.getElementById('showMessCode').innerText="কোড: "+code;
-  db.ref('messes/'+code).on('value', s=>{
-    let v=s.val()||{}; messData=v;
-    document.getElementById('showMessName').innerText=v.name||"মেস";
-    render();
-  });
-}
-function logoutMess(){ localStorage.removeItem('mb_code'); location.reload(); }
-function addMember(){
-  let n=document.getElementById('memberName').value.trim(); if(!n) return;
-  db.ref('messes/'+currentCode+'/members').push({name:n, active:true});
-  document.getElementById('memberName').value="";
-}
-function addBazar(){
-  let amt=parseFloat(document.getElementById('bazarAmount').value); let by=document.getElementById('bazarBy').value.trim();
-  if(!amt) return; db.ref('messes/'+currentCode+'/bazar').push({amount:amt, by:by||"সদস্য", date:new Date().toLocaleDateString('bn-BD')});
-  document.getElementById('bazarAmount').value="";
-}
-let todayMeal={};
-function saveMeal(){
-  let today=new Date().toISOString().slice(0,10);
-  db.ref('messes/'+currentCode+'/meals/'+today).set(todayMeal);
-  alert("আজকের মিল সেভ হয়ে গেছে ✅");
-}
-function render(){
-  let members=messData.members||{}; let bazar=messData.bazar||{}; let meals=messData.meals||{};
-  let totalBazar=Object.values(bazar).reduce((a,b)=>a+(b.amount||0),0);
-  let totalMeal=0; let perMember={};
-  Object.values(meals).forEach(day=>{ Object.entries(day).forEach(([id,cnt])=>{ totalMeal+=cnt; perMember[id]=(perMember[id]||0)+cnt; }); });
-  let rate= totalMeal? (totalBazar/totalMeal):0;
-  document.getElementById('totalMeal').innerText=totalMeal;
-  document.getElementById('totalBazar').innerText=Math.round(totalBazar)+"৳";
-  document.getElementById('mealRate').innerText=rate.toFixed(1)+"৳";
-
-  let mHtml=""; let mealHtml="";
-  Object.entries(members).forEach(([id,m])=>{
-    if(!m.active) return;
-    mHtml+=<div class="flex justify-between bg-gray-50 p-2 rounded-lg"><span>${m.name} ${m.isAdmin?'👑':''}</span><span class="text-xs">${perMember[id]||0} মিল • ${(perMember[id]||0)*rate|0}৳</span></div>;
-    let cur = todayMeal[id]!==undefined ? todayMeal[id] : 1;
-    mealHtml+=<div class="flex justify-between items-center bg-gray-50 p-2 rounded-lg"><span>${m.name}</span><div class="flex gap-1"><button onclick="setMeal('${id}',0)" class="px-3 py-1 rounded ${cur==0?'bg-red-500 text-white':'bg-white border'}">না</button><button onclick="setMeal('${id}',1)" class="px-3 py-1 rounded ${cur==1?'bg-green-500 text-white':'bg-white border'}">১ মিল</button><button onclick="setMeal('${id}',2)" class="px-3 py-1 rounded ${cur==2?'bg-green-600 text-white':'bg-white border'}">২ মিল</button></div></div>;
-  });
-  document.getElementById('memberList').innerHTML=mHtml||"<p class='text-sm text-gray-400'>এখনো সদস্য নাই</p>";
-  document.getElementById('mealList').innerHTML=mealHtml;
-  document.getElementById('bazarList').innerHTML=Object.values(bazar).slice(-5).reverse().map(b=><div>🛒 ${b.amount}৳ - ${b.by} (${b.date})</div>).join('')||"এখনো বাজার নাই";
-  document.getElementById('hisabList').innerHTML=Object.entries(members).filter(([_,m])=>m.active).map(([id,m])=><div class="flex justify-between bg-orange-50 p-2 rounded-lg"><span>${m.name}</span><b>${Math.round((perMember[id]||0)*rate)}৳ দিতে হবে</b></div>).join('');
-}
-function setMeal(id,val){ todayMeal[id]=val; render(); }
-
-// Auto login if already joined
-if(currentCode){ enterMess(currentCode); }
-</script>
-</body>
-</html>
+  try{
+    let code = document.getElementById('joinCode').value.trim().toUpperCase();
+    let pin = document.getElementById('joinPin').value.trim();
+    if(!code){ alert("কোড দাও"); return; }
+    let snap = await db
