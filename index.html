@@ -5,70 +5,79 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>মিলবন্ধু</title>
 <style>
-*{box-sizing:border-box} body{margin:0;font-family:sans-serif;background:#FFF7ED;padding:12px;padding-bottom:80px}
-.wrap{max-width:420px;margin:auto} h1{text-align:center;color:#ea580c;margin:8px 0 2px} .sub{text-align:center;color:#666;font-size:13px;margin-bottom:12px}
+*{box-sizing:border-box} body{margin:0;font-family:sans-serif;background:#FFF7ED;padding:12px}
+.wrap{max-width:420px;margin:auto} h1{text-align:center;color:#ea580c;margin:8px 0 2px} .sub{text-align:center;color:green;font-size:14px;font-weight:bold;margin-bottom:12px}
 .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
-input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:8px;font-size:16px;color:#111;background:#fff}
-button{width:100%;padding:13px;border:0;border-radius:10px;font-size:16px;font-weight:bold;color:#fff;cursor:pointer}
+input{width:100%;padding:13px;border:2px solid #ddd;border-radius:10px;margin-bottom:8px;font-size:16px;color:#000;background:#fff}
+button{width:100%;padding:14px;border:0;border-radius:10px;font-size:17px;font-weight:bold;color:#fff;cursor:pointer}
 .btn-orange{background:#f97316} .btn-green{background:#16a34a} .btn-blue{background:#2563eb}
 .row{display:flex;gap:8px} .row input{flex:1} .row button{width:50px}
 .box{display:flex;justify-content:space-between;background:#f9fafb;padding:9px;border-radius:10px;margin-top:6px}
 .top3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;margin-bottom:12px}
 .top3 .card{margin:0;padding:10px} .small{font-size:12px;color:#666}
+#debug{background:#fef3c7;padding:10px;border-radius:10px;text-align:center;font-weight:bold;margin-bottom:10px;display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>🍲 মিলবন্ধু</h1><div class="sub" id="statusText">✅ রেডি - কোনো লোডিং নাই</div>
+<h1>🍲 মিলবন্ধু</h1><div class="sub">✅ রেডি - V4</div>
+<div id="debug"></div>
 
 <div id="messScreen" class="card">
 <h2 style="margin:0 0 10px">তোমার মেস বাছো</h2>
 <input id="joinCode" placeholder="মেস কোড দাও, যেমন MB3084">
 <input id="joinPin" type="password" placeholder="মেস পিন">
-<button class="btn-orange" onclick="joinMess()">মেসে ঢুকো →</button>
+<button class="btn-orange" id="joinBtn">মেসে ঢুকো →</button>
 <div style="text-align:center;color:#999;margin:12px 0">--- অথবা ---</div>
 <input id="newMessName" placeholder="নতুন মেসের নাম">
 <input id="newMessCode" placeholder="নতুন কোড, যেমন MB3084">
 <input id="newMessPin" placeholder="এডমিন পিন, যেমন 1234">
 <input id="newAdminName" placeholder="তোমার নাম (এডমিন)">
-<button class="btn-green" onclick="createMess()">+ নতুন মেস বানাও</button>
-<p id="messMsg" style="color:red;text-align:center;font-size:13px"></p>
+<button class="btn-green" id="createBtn">+ নতুন মেস বানাও</button>
+<p id="messMsg" style="color:red;text-align:center;font-size:14px;font-weight:bold;min-height:20px"></p>
 </div>
 
 <div id="mainScreen" style="display:none">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div><b id="showMessName"></b><div class="small" id="showMessCode"></div></div><button onclick="logoutMess()" style="width:auto;padding:6px 12px;background:#e5e7eb;color:#111;border-radius:20px;font-size:12px">মেস বদলাও</button></div>
 <div class="top3"><div class="card"><div class="small">মোট মিল</div><b id="totalMeal">0</b></div><div class="card"><div class="small">মোট বাজার</div><b id="totalBazar">0৳</b></div><div class="card"><div class="small">মিল রেট</div><b id="mealRate">0৳</b></div></div>
-<div class="card"><b>👥 সদস্য যোগ করো</b><div class="row" style="margin-top:8px"><input id="memberName" placeholder="নাম লিখো"><button class="btn-orange" onclick="addMember()">+</button></div><div id="memberList"></div></div>
-<div class="card"><b>🍽️ আজকের মিল</b><div id="mealList" style="margin-top:8px"></div><button class="btn-green" onclick="saveMeal()" style="margin-top:10px">মিল সেভ করো</button></div>
-<div class="card"><b>🛒 বাজার খরচ</b><div class="row" style="margin-top:8px"><input id="bazarAmount" type="number" placeholder="টাকা"><input id="bazarBy" placeholder="কে করলো?"><button class="btn-blue" onclick="addBazar()">+</button></div><div id="bazarList" style="font-size:13px;margin-top:6px"></div></div>
+<div class="card"><b>👥 সদস্য যোগ করো</b><div class="row" style="margin-top:8px"><input id="memberName" placeholder="নাম লিখো"><button class="btn-orange" id="addMemberBtn">+</button></div><div id="memberList"></div></div>
+<div class="card"><b>🍽️ আজকের মিল</b><div id="mealList" style="margin-top:8px"></div><button class="btn-green" id="saveMealBtn" style="margin-top:10px">মিল সেভ করো</button></div>
+<div class="card"><b>🛒 বাজার খরচ</b><div class="row" style="margin-top:8px"><input id="bazarAmount" type="number" placeholder="টাকা"><input id="bazarBy" placeholder="কে করলো?"><button class="btn-blue" id="addBazarBtn">+</button></div><div id="bazarList" style="font-size:13px;margin-top:6px"></div></div>
 <div class="card"><b>🧾 হিসাব</b><div id="hisabList" style="font-size:14px"></div></div>
 </div>
 </div>
 
 <script>
-let currentCode = localStorage.getItem('mb_code') || "";
+function showDebug(t){ let d=document.getElementById('debug'); d.style.display='block'; d.innerText=t; }
+function showMsg(t){ document.getElementById('messMsg').innerText=t; }
+let currentCode = "";
+try{ currentCode = localStorage.getItem('mb_code') || ""; }catch(e){ currentCode=""; }
 let messData = {members:{}, meals:{}, bazar:{}};
 let todayMeal = {};
 function getAll(){ try{ return JSON.parse(localStorage.getItem('mb_all')||"{}"); }catch(e){ return {}; } }
-function saveAll(a){ localStorage.setItem('mb_all', JSON.stringify(a)); }
-function createMess(){
+function saveAll(a){ try{ localStorage.setItem('mb_all', JSON.stringify(a)); return true; }catch(e){ showDebug("স্টোরেজে সমস্যা: "+e.message); return false; } }
+
+document.getElementById('createBtn').addEventListener('click', function(){
+  showDebug("সবুজ বাটনে চাপ পড়েছে ✅");
   let name=document.getElementById('newMessName').value.trim();
   let code=document.getElementById('newMessCode').value.trim().toUpperCase();
   let pin=document.getElementById('newMessPin').value.trim();
   let admin=document.getElementById('newAdminName').value.trim();
-  if(!name||!code||!pin||!admin){ alert("সব ঘর পূরণ করো - ৪টা ঘরই লাগবে"); return; }
+  if(!name||!code||!pin||!admin){ showMsg("❌ সব ঘর পূরণ করো - ৪টা ঘরই লাগবে"); return; }
   let all=getAll();
-  if(all[code]){ alert("এই কোডটা আগে নেওয়া"); return; }
+  if(all[code]){ showMsg("❌ এই কোডটা আগে নেওয়া, উপরে কমলা বাটনে ঢুকো"); return; }
   all[code]={name:name, pin:pin, members:{}, meals:{}, bazar:{}};
   let mid="m"+Date.now();
   all[code].members[mid]={name:admin, active:true, isAdmin:true};
   saveAll(all);
-  alert("মেস বানানো হয়ে গেছে ✅ - "+name);
+  showMsg("✅ মেস বানানো হয়ে গেছে - "+name);
+  showDebug("✅ মেস বানানো হয়ে গেছে - এখন ভিতরে ঢুকছি...");
   enterMess(code);
-}
-function joinMess(){
+});
+
+document.getElementById('joinBtn').addEventListener('click', function(){
+  showDebug("কমলা বাটনে চাপ পড়েছে ✅");
   let code=document.getElementById('joinCode').value.trim().toUpperCase();
   let pin=document.getElementById('joinPin').value.trim();
-  if(!code){ alert("কোড দাও"); return; }
-  let all=getAll();
-  if(!all
+  if(!code){ showMsg("❌ কোড দাও"); return; }
+  let all=get
