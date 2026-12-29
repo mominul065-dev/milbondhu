@@ -1,53 +1,161 @@
 <!DOCTYPE html>
-<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MilBondhu Final</title>
-<style>
-body{font-family:system-ui;background:#FFF7ED;margin:0;padding:10px}
-.box{max-width:420px;margin:auto;background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,0.1);margin-bottom:10px}
-input,select{width:100%;padding:12px;margin:5px 0;border:1px solid #ddd;border-radius:12px;box-sizing:border-box}
-button{width:100%;padding:12px;border:0;border-radius:12px;font-weight:700;cursor:pointer;margin:4px 0}
-.g{background:#16a34a;color:#fff}.o{background:#f97316;color:#fff}.b{background:#2563eb;color:#fff}.k{background:#111;color:#fff}.r{background:#ef4444;color:#fff}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.c{text-align:center;background:#fff;border-radius:14px;padding:10px}
-.small{font-size:12px;color:#666}.lock{background:#fee2e2;padding:8px;border-radius:10px;text-align:center;font-size:13px}
-.tab{display:flex;gap:6px}.tab button{flex:1;background:#eee;color:#000}.tab button.on{background:#111;color:#fff}
-.mealOpt{display:flex;justify-content:space-between;align-items:center;background:#f9fafb;padding:10px;border-radius:10px;margin:5px 0}.mealOpt input{width:22px;height:22px}
-</style></head>
-<body><div style="max-width:420px;margin:auto">
-<h1 style="text-align:center">🍲 মিলবন্ধু Final</h1>
-<p style="text-align:center" class="small">সবাই দেখবে, বদলাবে শুধু এডমিন • পিন: 1234</p>
-<div id="joinBox" class="box"><b>১. মেসে ঢুকো / বানাও</b><input id="myName" placeholder="তোমার নাম"><input id="myPhone" placeholder="মোবাইল নাম্বার"><input id="messCode" placeholder="মেস কোড"><button class="o" onclick="joinMess()">কোড দিয়ে জয়েন</button><button class="g" onclick="createMess()">নতুন মেস বানাও</button><p id="status" style="text-align:center;font-size:12px"></p></div>
-<div id="mainBox" style="display:none">
-<div class="box"><b id="messName"></b><br><span class="small">কোড: <b id="showCode"></b> • আমি: <b id="showMe"></b> <span id="myRole"></span></span><br><button onclick="logout()" style="background:#eee">বের হও</button></div>
-<div class="box"><b>📅 আগামী ৭ দিনের মেনু</b><div id="menuWeek"></div><p class="small" id="menuInfo"></p></div>
-<div class="grid"><div class="c"><b id="tMembers">0</b><br><small>মোট সদস্য</small></div><div class="c"><b id="tMeal">0</b><br><small>আগামীকাল মোট মিল</small></div><div class="c"><b id="tBazar">0৳</b><br><small>মোট বাজার</small></div><div class="c"><b id="tDeposit">0৳</b><br><small>মোট জমা</small></div></div>
-<div class="box" style="text-align:center;background:#dcfce7"><b>মিল রেট: <span id="mealRate">95</span>৳</b> • পার ডে: <b id="perDayCost">0৳</b></div>
-<div class="box"><b>মিল দাও - আগামীকালের জন্য</b><p class="small" id="deadlineTxt"></p><div class="tab"><button id="tabTom" class="on" onclick="selDate('tom')">আগামীকাল</button><button id="tabToday" onclick="selDate('today')">আজ</button></div><div class="mealOpt"><span>🌅 সকাল (0.5 মিল)</span><input type="checkbox" id="cbB"></div><div class="mealOpt"><span>☀️ দুপুর (1 মিল)</span><input type="checkbox" id="cbL"></div><div class="mealOpt"><span>🌙 রাত (1 মিল)</span><input type="checkbox" id="cbD"></div><p style="text-align:center">তোমার মোট: <b id="myMealTotal">0</b> মিল • <b id="myMealStatus">-</b></p><button class="g" id="mealBtn" onclick="submitMeal()">✅ মিল কনফার্ম করো (১ বারই হবে)</button><div id="mealLockMsg" class="lock" style="display:none">🔒 মিল লক হয়ে গেছে। বদলাতে এডমিনকে বলো।</div><p class="small">নিয়ম: আগামীকালের মিল আজ রাত ৮টার মধ্যে দিতে হবে।</p></div>
-<div class="box"><b>৮. সদস্য লিস্ট</b><div id="memberList"></div></div>
-<div class="box"><b>৫. বাজার তালিকা</b><div id="bazarList"></div></div>
-<div class="box"><b>৬. টাকা জমার তালিকা</b><div id="depList"></div></div>
-<div id="managerBox" style="display:none" class="box"><b>👩‍🍳 এডমিন প্যানেল</b><b>৭ দিনের মেনু</b><div id="menuInputs"></div><button class="g" onclick="saveMenu()">🍽️ মেনু সেভ করো</button><b>মিল রেট</b><input id="rateInput" type="number" placeholder="যেমন 90 / 100"><button class="b" onclick="changeRate()">মিল রেট বদলাও</button><b>সদস্য এড</b><input id="addName" placeholder="নাম"><input id="addPhone" placeholder="মোবাইল"><button class="b" onclick="adminAdd()">সদস্য এড করো</button><b>বাজার যোগ</b><input id="bazarAmt" type="number" placeholder="টাকা"><input id="bazarNote" placeholder="কি কি কিনলা?"><button class="o" onclick="addBazar()">বাজার যোগ</button><b>জমা যোগ</b><input id="depName" placeholder="কার টাকা?"><input id="depAmt" type="number" placeholder="টাকা"><button class="b" onclick="addDeposit()">জমা যোগ</button><b>কারো মিল ঠিক করে দাও</b><input id="fixName" placeholder="নাম"><input id="fixDate" type="date"><select id="fixMeal"><option value="0">সব বাদ</option><option value="0.5">শুধু সকাল 0.5</option><option value="1">দুপুর 1</option><option value="2.5">ফুল 2.5</option></select><button class="k" onclick="adminFixMeal()">মিল ঠিক করে দাও</button><b>সদস্য ডিলিট</b><input id="delName" placeholder="নাম"><button class="r" onclick="adminDelete()">🗑️ ডিলিট করো</button><b>পিন বদলাও</b><input id="newPin" placeholder="নতুন পিন"><button class="k" onclick="changePin()">পিন বদলাও</button></div>
-<div id="managerLogin" class="box"><b>৯. এডমিন লগইন</b><input id="pinInput" type="password" placeholder="পিন 1234"><button class="k" onclick="managerLogin()">এডমিন হিসেবে ঢুকো</button></div>
-</div></div>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>মিলবন্ধু - Multi Mess</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<style>body{font-family:Hind Siliguri,sans-serif;background:#FFF7ED} .card{background:white;border-radius:16px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)}</style>
+</head>
+<body class="pb-24">
+<div class="max-w-md mx-auto p-3">
+  <div class="text-center py-3"><h1 class="text-3xl font-bold text-orange-600">🍲 মিলবন্ধু</h1><p class="text-sm text-gray-500" id="messTitle">সবার জন্য মেস ম্যানেজার</p></div>
+
+  <!-- 1. MESS SELECT -->
+  <div id="messScreen" class="card">
+    <h2 class="font-bold text-lg mb-3">তোমার মেস বাছো</h2>
+    <input id="joinCode" placeholder="মেস কোড দাও, যেমন MB3084" class="w-full border rounded-lg p-3 mb-2 uppercase">
+    <input id="joinPin" type="password" placeholder="মেস পিন (যদি থাকে)" class="w-full border rounded-lg p-3 mb-2">
+    <button onclick="joinMess()" class="w-full bg-orange-500 text-white p-3 rounded-lg font-bold">মেসে ঢুকো →</button>
+    <div class="text-center my-3 text-gray-400">--- অথবা ---</div>
+    <input id="newMessName" placeholder="নতুন মেসের নাম, যেমন স্বপ্ন মেস" class="w-full border rounded-lg p-3 mb-2">
+    <input id="newMessCode" placeholder="নতুন কোড বানাও, যেমন MB9911" class="w-full border rounded-lg p-3 mb-2 uppercase">
+    <input id="newMessPin" placeholder="এডমিন পিন বানাও, যেমন 1234" class="w-full border rounded-lg p-3 mb-2">
+    <input id="newAdminName" placeholder="তোমার নাম (এডমিন)" class="w-full border rounded-lg p-3 mb-2">
+    <button onclick="createMess()" class="w-full bg-green-600 text-white p-3 rounded-lg font-bold">+ নতুন মেস বানাও</button>
+    <p id="messMsg" class="text-center text-sm text-red-500 mt-2"></p>
+    <div class="mt-3 bg-orange-50 p-3 rounded-lg text-xs text-gray-600">💡 <b>তোমার পুরনো মেস:</b> কোড <b>MB3084</b> দিয়ে আবার জয়েন করো। পাশের মেস চাইলে তারা নিজেরা নতুন মেস বানিয়ে নিবে।</div>
+  </div>
+
+  <!-- 2. MAIN APP -->
+  <div id="mainScreen" class="hidden">
+    <div class="flex justify-between items-center mb-3">
+      <div><p class="font-bold" id="showMessName"></p><p class="text-xs text-gray-500" id="showMessCode"></p></div>
+      <button onclick="logoutMess()" class="bg-gray-200 px-3 py-1 rounded-full text-xs">মেস বদলাও</button>
+    </div>
+
+    <div class="grid grid-cols-3 gap-2 mb-3 text-center">
+      <div class="card"><p class="text-xs">মোট মিল</p><p class="font-bold text-lg" id="totalMeal">0</p></div>
+      <div class="card"><p class="text-xs">মোট বাজার</p><p class="font-bold text-lg" id="totalBazar">0৳</p></div>
+      <div class="card"><p class="text-xs">মিল রেট</p><p class="font-bold text-lg" id="mealRate">0৳</p></div>
+    </div>
+
+    <div class="card mb-3">
+      <h3 class="font-bold mb-2">👥 সদস্য যোগ করো</h3>
+      <div class="flex gap-2"><input id="memberName" placeholder="নাম লিখো" class="flex-1 border rounded-lg p-2"><button onclick="addMember()" class="bg-orange-500 text-white px-4 rounded-lg">+</button></div>
+      <div id="memberList" class="mt-3 space-y-2"></div>
+    </div>
+
+    <div class="card mb-3">
+      <h3 class="font-bold mb-2">🍽️ আজকের মিল</h3>
+      <p class="text-xs text-gray-500 mb-2">যারা খাবে তাদের টিক দাও। রাত ৮টার পর ম্যানেজার লক করবে।</p>
+      <div id="mealList" class="space-y-2"></div>
+      <button onclick="saveMeal()" class="w-full bg-green-600 text-white p-2 rounded-lg mt-3 font-bold">মিল সেভ করো</button>
+    </div>
+
+    <div class="card mb-3">
+      <h3 class="font-bold mb-2">🛒 বাজার খরচ</h3>
+      <div class="flex gap-2"><input id="bazarAmount" type="number" placeholder="টাকা" class="flex-1 border rounded-lg p-2"><input id="bazarBy" placeholder="কে করলো?" class="flex-1 border rounded-lg p-2"><button onclick="addBazar()" class="bg-blue-500 text-white px-4 rounded-lg">+</button></div>
+      <div id="bazarList" class="mt-2 text-sm space-y-1"></div>
+    </div>
+
+    <div class="card">
+      <h3 class="font-bold mb-2">🧾 হিসাব</h3>
+      <div id="hisabList" class="space-y-2 text-sm"></div>
+    </div>
+  </div>
+</div>
+
 <script>
-var DB="https://milbondhu-default-rtdb.firebaseio.com";
-var code="",me="",phone="",pin="1234",sel="tom",isAdmin=false;
-function dstr(off){var d=new Date();d.setDate(d.getDate()+off);return d.toISOString().slice(0,10)}
-function fmt(d){return new Date(d+'T00:00:00').toLocaleDateString('bn-BD',{weekday:'short',day:'numeric',month:'short'})}
-function st(t){document.getElementById('status').innerText=t}
-async function createMess(){me=document.getElementById('myName').value.trim();phone=document.getElementById('myPhone').value.trim();if(!me||!phone){alert("নাম + মোবাইল লিখো");return}st("বানানো হচ্ছে...");code="MB"+Math.floor(1000+Math.random()*9000);var menus={};for(var i=0;i<7;i++){menus[dstr(i)]="ডাল-ভাত-ডিম"}try{let r=await fetch(DB+"/messes/"+code+".json",{method:"PUT",body:JSON.stringify({name:me+" এর মেস",pin:"1234",mealRate:95,menuUpdated:Date.now(),menus:menus,members:{[me]:{name:me,phone:phone}},meals:{},bazar:{},deposits:{}})});if(!r.ok) throw new Error(r.status);localStorage.setItem('mb_code',code);localStorage.setItem('mb_name',me);localStorage.setItem('mb_phone',phone);alert("মেস বানানো হইছে! কোড: "+code);load();setInterval(refresh,3000)}catch(e){alert("Error: "+e.message);st("")}}
-async function joinMess(){me=document.getElementById('myName').value.trim();phone=document.getElementById('myPhone').value.trim();code=document.getElementById('messCode').value.trim().toUpperCase();if(!me||!phone||!code){alert("নাম + মোবাইল + কোড লিখো");return}st("ঢুকা হচ্ছে...");let r=await fetch(DB+"/messes/"+code+".json");let d=await r.json();if(!d){alert("এই কোডের মেস নাই!");st("");return}await fetch(DB+"/messes/"+code+"/members/"+me+".json",{method:"PUT",body:JSON.stringify({name:me,phone:phone})});localStorage.setItem('mb_code',code);localStorage.setItem('mb_name',me);localStorage.setItem('mb_phone',phone);load();setInterval(refresh,3000)}
-function load(){code=localStorage.getItem('mb_code');me=localStorage.getItem('mb_name');phone=localStorage.getItem('mb_phone');if(!code||!me)return;document.getElementById('joinBox').style.display='none';document.getElementById('mainBox').style.display='block';document.getElementById('showCode').innerText=code;document.getElementById('showMe').innerText=me;refresh()}
-function selDate(v){sel=v;document.getElementById('tabTom').className=v=='tom'?'on':'';document.getElementById('tabToday').className=v=='today'?'on':'';refresh()}
-async function refresh(){try{let r=await fetch(DB+"/messes/"+code+".json");let d=await r.json();if(!d)return;document.getElementById('messName').innerText=d.name||"মেস";pin=d.pin||"1234";var members=d.members||{};var meals=d.meals||{};var bazar=d.bazar||{};var dep=d.deposits||{};var tom=dstr(1),today=dstr(0);var tomMeals=meals[tom]||{};var tm=0;Object.values(tomMeals).forEach(v=>tm+=Number(v.total||0));var tb=0;Object.values(bazar).forEach(v=>tb+=Number(v.amt||0));var td=0;Object.values(dep).forEach(v=>td+=Number(v.amt||0));var rate=Number(d.mealRate||95);var totalAllMeal=0;Object.values(meals).forEach(day=>Object.values(day).forEach(v=>totalAllMeal+=Number(v.total||0)));document.getElementById('tMembers').innerText=Object.keys(members).length;document.getElementById('tMeal').innerText=tm;document.getElementById('tBazar').innerText=tb+"৳";document.getElementById('tDeposit').innerText=td+"৳";document.getElementById('mealRate').innerText=rate;document.getElementById('perDayCost').innerText=(totalAllMeal?Math.round(tb/totalAllMeal*100)/100:rate)+"৳ / মিল";var menus=d.menus||{};var mh="";for(var i=0;i<7;i++){var dt=dstr(i);mh+="<div style='display:flex;justify-content:space-between;padding:6px;border-bottom:1px solid #eee'><span>"+fmt(dt)+"</span><b>"+(menus[dt]||"মেনু নাই")+"</b></div>"}document.getElementById('menuWeek').innerHTML=mh;var daysSince=(Date.now()-(d.menuUpdated||0))/86400000;document.getElementById('menuInfo').innerText=daysSince>=7?"✅ ৭ দিন হয়ে গেছে, এডমিন এখন মেনু বদলাতে পারবে":"🔒 মেনু লক: আরো "+Math.ceil(7-daysSince)+" দিন পর বদলানো যাবে";if(isAdmin){var inp="";for(var i=0;i<7;i++){var dt=dstr(i);inp+="<input class='menuIn' data-date='"+dt+"' value='"+(menus[dt]||"")+"' placeholder='"+fmt(dt)+" মেনু'>"}if(!document.getElementById('menuInputs').innerHTML)document.getElementById('menuInputs').innerHTML=inp}var now=new Date();var isPast8=now.getHours()>=20;var target=sel=='tom'?tom:today;var myMeal=(meals[target]||{})[me];var locked=false;if(sel=='tom'&&isPast8)locked=true;if(myMeal)locked=true;document.getElementById('deadlineTxt').innerText=sel=='tom'?(isPast8?"🔒 রাত ৮টা পার হয়ে গেছে, আগামীকালের মিল লক":"⏰ আজ রাত ৮টার মধ্যে দিতে হবে।"):"আজকের মিল";document.getElementById('mealBtn').style.display=locked?"none":"block";document.getElementById('mealLockMsg').style.display=locked?"block":"none";document.getElementById('cbB').disabled=locked;document.getElementById('cbL').disabled=locked;document.getElementById('cbD').disabled=locked;if(myMeal&&typeof myMeal==='object'){document.getElementById('cbB').checked=!!myMeal.b;document.getElementById('cbL').checked=!!myMeal.l;document.getElementById('cbD').checked=!!myMeal.d;document.getElementById('myMealTotal').innerText=myMeal.total;document.getElementById('myMealStatus').innerText="কনফার্ম ✅"}else if(typeof myMeal==='number'){document.getElementById('myMealTotal').innerText=myMeal;document.getElementById('myMealStatus').innerText="কনফার্ম ✅";}else{document.getElementById('myMealStatus').innerText="এখনো দাও নাই"}var h="";Object.keys(members).forEach(n=>{var m=(meals[tom]||{})[n];var mt=(typeof m==='object'?m.total:m);h+="<div style='display:flex;justify-content:space-between;background:#f3f4f6;padding:8px;border-radius:8px;margin:4px 0'><span>"+n+" <small>"+(members[n].phone||"")+"</small></span><span>"+(m!=null?mt+" মিল ✅":"⏳ দেয় নাই")+"</span></div>"});document.getElementById('memberList').innerHTML=h;var bl="";Object.values(bazar).sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(v=>{bl+="<div style='padding:6px;border-bottom:1px solid #eee'>🛒 "+v.amt+"৳ - "+(v.note||"")+" <small>("+(v.by||"")+" • "+(v.date||"")+")</small></div>"});document.getElementById('bazarList').innerHTML=bl||"এখনো বাজার নাই";var dl="";Object.values(dep).sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(v=>{dl+="<div style='padding:6px;border-bottom:1px solid #eee'>💰 "+v.amt+"৳ - "+(v.name||"")+" <small>("+(v.date||"")+")</small></div>"});document.getElementById('depList').innerHTML=dl||"এখনো জমা নাই";}catch(e){}}
-async function submitMeal(){var b=document.getElementById('cbB').checked,l=document.getElementById('cbL').checked,dd=document.getElementById('cbD').checked;var total=(b?0.5:0)+(l?1:0)+(dd?1:0);if(total==0){if(!confirm("কিছুই খাবা না?"))return}var target=sel=='tom'?dstr(1):dstr(0);await fetch(DB+"/messes/"+code+"/meals/"+target+"/"+me+".json",{method:"PUT",body:JSON.stringify({b:b?1:0,l:l?1:0,d:dd?1:0,total:total,phone:phone})});alert("মিল কনফার্ম! মোট "+total+" মিল।");refresh()}
-function managerLogin(){var p=document.getElementById('pinInput').value;if(p===pin){isAdmin=true;document.getElementById('managerBox').style.display='block';document.getElementById('managerLogin').style.display='none';document.getElementById('myRole').innerText="এডমিন";alert("স্বাগতম মৌ!");refresh()}else alert("ভুল পিন!")}
-async function saveMenu(){if(!isAdmin)return;var inputs=document.querySelectorAll('.menuIn');var obj={};inputs.forEach(i=>obj[i.dataset.date]=i.value);await fetch(DB+"/messes/"+code+"/menus.json",{method:"PUT",body:JSON.stringify(obj)});await fetch(DB+"/messes/"+code+"/menuUpdated.json",{method:"PUT",body:JSON.stringify(Date.now())});alert("মেনু সেভ হইছে!");refresh()}
-async function changeRate(){var v=Number(document.getElementById('rateInput').value);if(!v)return alert("রেট লিখো");await fetch(DB+"/messes/"+code+"/mealRate.json",{method:"PUT",body:JSON.stringify(v)});alert("রেট এখন "+v+"৳");refresh()}
-async function adminAdd(){var n=document.getElementById('addName').value.trim(),p=document.getElementById('addPhone').value.trim();if(!n||!p)return alert("নাম+মোবাইল লিখো");await fetch(DB+"/messes/"+code+"/members/"+n+".json",{method:"PUT",body:JSON.stringify({name:n,phone:p})});alert("সদস্য এড হইছে");refresh()}
-async function addBazar(){var amt=Number(document.getElementById('bazarAmt').value),note=document.getElementById('bazarNote').value;if(!amt)return alert("টাকা লিখো");await fetch(DB+"/messes/"+code+"/bazar/"+Date.now()+".json",{method:"PUT",body:JSON.stringify({amt:amt,note:note,by:me,date:dstr(0),ts:Date.now()})});alert("বাজার যোগ হইছে");refresh()}
-async function addDeposit(){var n=document.getElementById('depName').value,amt=Number(document.getElementById('depAmt').value);if(!n||!amt)return alert("নাম+টাকা লিখো");await fetch(DB+"/messes/"+code+"/deposits/"+Date.now()+".json",{method:"PUT",body:JSON.stringify({amt:amt,name:n,date:dstr(0),ts:Date.now()})});alert("জমা যোগ হইছে");refresh()}
-async function adminFixMeal(){var n=document.getElementById('fixName').value.trim(),dt=document.getElementById('fixDate').value,tot=Number(document.getElementById('fixMeal').value);if(!n||!dt)return alert("নাম+তারিখ লিখো");var obj={b:0,l:0,d:0,total:tot};if(tot==0.5)obj.b=1;if(tot==1)obj.l=1;if(tot==2.5){obj.b=1;obj.l=1;obj.d=1}await fetch(DB+"/messes/"+code+"/meals/"+dt+"/"+n+".json",{method:"PUT",body:JSON.stringify(obj)});alert("ঠিক করে দেওয়া হইছে");refresh()}
-async function adminDelete(){var n=document.getElementById('delName').value.trim();if(!n)return alert("নাম লিখো");if(!confirm(n+" কে ডিলিট করবা?"))return;await fetch(DB+"/messes/"+code+"/members/"+n+".json",{method:"DELETE"});alert("ডিলিট হইছে");refresh()}
-async function changePin(){var np=document.getElementById('newPin').value;if(!np)return alert("নতুন পিন লিখো");await fetch(DB+"/messes/"+code+"/pin.json",{method:"PUT",body:JSON.stringify(np)});alert("পিন বদলে গেছে: "+np)}
-function logout(){localStorage.clear();location.reload()}
-load();if(localStorage.getItem('mb_code'))setInterval(refresh,3000);
-</script></body></html>
+const firebaseConfig = { apiKey:"AIzaSyCD8QAjCq1ndro9B3RJTO1m6U2IBHLYf6w", authDomain:"milbondhu.firebaseapp.com", databaseURL:"https://milbondhu-default-rtdb.firebaseio.com", projectId:"milbondhu", storageBucket:"milbondhu.firebasestorage.app", messagingSenderId:"746740368426", appId:"1:746740368426:android:0036868aa6a549c1f26f53" };
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+let currentCode = localStorage.getItem('mb_code') || "";
+let messData = {members:{}, meals:{}, bazar:{}};
+
+function showMsg(t){ document.getElementById('messMsg').innerText=t; }
+
+async function createMess(){
+  let name=document.getElementById('newMessName').value.trim();
+  let code=document.getElementById('newMessCode').value.trim().toUpperCase();
+  let pin=document.getElementById('newMessPin').value.trim();
+  let admin=document.getElementById('newAdminName').value.trim();
+  if(!name||!code||!pin||!admin) return showMsg("সব ঘর পূরণ করো");
+  let snap=await db.ref('messes/'+code).get();
+  if(snap.exists()) return showMsg("এই কোডটা আগে নেওয়া হয়ে গেছে, অন্য কোড দাও");
+  await db.ref('messes/'+code).set({name, pin, createdAt:Date.now(), members:{}, meals:{}, bazar:{}});
+  if(admin){
+    let mRef=db.ref('messes/'+code+'/members').push();
+    await mRef.set({name:admin, active:true, isAdmin:true});
+  }
+  enterMess(code);
+}
+async function joinMess(){
+  let code=document.getElementById('joinCode').value.trim().toUpperCase();
+  let pin=document.getElementById('joinPin').value.trim();
+  if(!code) return showMsg("কোড দাও");
+  let snap=await db.ref('messes/'+code).get();
+  if(!snap.exists()) return showMsg("এই কোডে কোনো মেস পাওয়া যায়নি");
+  let data=snap.val();
+  if(data.pin && data.pin!==pin) return showMsg("পিন ভুল হয়েছে");
+  enterMess(code);
+}
+function enterMess(code){
+  currentCode=code; localStorage.setItem('mb_code',code);
+  document.getElementById('messScreen').classList.add('hidden');
+  document.getElementById('mainScreen').classList.remove('hidden');
+  document.getElementById('showMessCode').innerText="কোড: "+code;
+  db.ref('messes/'+code).on('value', s=>{
+    let v=s.val()||{}; messData=v;
+    document.getElementById('showMessName').innerText=v.name||"মেস";
+    render();
+  });
+}
+function logoutMess(){ localStorage.removeItem('mb_code'); location.reload(); }
+function addMember(){
+  let n=document.getElementById('memberName').value.trim(); if(!n) return;
+  db.ref('messes/'+currentCode+'/members').push({name:n, active:true});
+  document.getElementById('memberName').value="";
+}
+function addBazar(){
+  let amt=parseFloat(document.getElementById('bazarAmount').value); let by=document.getElementById('bazarBy').value.trim();
+  if(!amt) return; db.ref('messes/'+currentCode+'/bazar').push({amount:amt, by:by||"সদস্য", date:new Date().toLocaleDateString('bn-BD')});
+  document.getElementById('bazarAmount').value="";
+}
+let todayMeal={};
+function saveMeal(){
+  let today=new Date().toISOString().slice(0,10);
+  db.ref('messes/'+currentCode+'/meals/'+today).set(todayMeal);
+  alert("আজকের মিল সেভ হয়ে গেছে ✅");
+}
+function render(){
+  let members=messData.members||{}; let bazar=messData.bazar||{}; let meals=messData.meals||{};
+  let totalBazar=Object.values(bazar).reduce((a,b)=>a+(b.amount||0),0);
+  let totalMeal=0; let perMember={};
+  Object.values(meals).forEach(day=>{ Object.entries(day).forEach(([id,cnt])=>{ totalMeal+=cnt; perMember[id]=(perMember[id]||0)+cnt; }); });
+  let rate= totalMeal? (totalBazar/totalMeal):0;
+  document.getElementById('totalMeal').innerText=totalMeal;
+  document.getElementById('totalBazar').innerText=Math.round(totalBazar)+"৳";
+  document.getElementById('mealRate').innerText=rate.toFixed(1)+"৳";
+
+  let mHtml=""; let mealHtml="";
+  Object.entries(members).forEach(([id,m])=>{
+    if(!m.active) return;
+    mHtml+=<div class="flex justify-between bg-gray-50 p-2 rounded-lg"><span>${m.name} ${m.isAdmin?'👑':''}</span><span class="text-xs">${perMember[id]||0} মিল • ${(perMember[id]||0)*rate|0}৳</span></div>;
+    let cur = todayMeal[id]!==undefined ? todayMeal[id] : 1;
+    mealHtml+=<div class="flex justify-between items-center bg-gray-50 p-2 rounded-lg"><span>${m.name}</span><div class="flex gap-1"><button onclick="setMeal('${id}',0)" class="px-3 py-1 rounded ${cur==0?'bg-red-500 text-white':'bg-white border'}">না</button><button onclick="setMeal('${id}',1)" class="px-3 py-1 rounded ${cur==1?'bg-green-500 text-white':'bg-white border'}">১ মিল</button><button onclick="setMeal('${id}',2)" class="px-3 py-1 rounded ${cur==2?'bg-green-600 text-white':'bg-white border'}">২ মিল</button></div></div>;
+  });
+  document.getElementById('memberList').innerHTML=mHtml||"<p class='text-sm text-gray-400'>এখনো সদস্য নাই</p>";
+  document.getElementById('mealList').innerHTML=mealHtml;
+  document.getElementById('bazarList').innerHTML=Object.values(bazar).slice(-5).reverse().map(b=><div>🛒 ${b.amount}৳ - ${b.by} (${b.date})</div>).join('')||"এখনো বাজার নাই";
+  document.getElementById('hisabList').innerHTML=Object.entries(members).filter(([_,m])=>m.active).map(([id,m])=><div class="flex justify-between bg-orange-50 p-2 rounded-lg"><span>${m.name}</span><b>${Math.round((perMember[id]||0)*rate)}৳ দিতে হবে</b></div>).join('');
+}
+function setMeal(id,val){ todayMeal[id]=val; render(); }
+
+// Auto login if already joined
+if(currentCode){ enterMess(currentCode); }
+</script>
+</body>
+</html>
